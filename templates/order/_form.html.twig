@@ -1,0 +1,31 @@
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.customer) }}
+
+    <fieldset class="items-fieldset">
+        <legend>{{ form.items.vars.label }}</legend>
+        {{ form_errors(form.items) }}
+
+        <div id="order-items"
+             class="order-items"
+             data-index="{{ form.items|length }}"
+             data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}">
+            {% for item in form.items %}
+                <div class="order-item">
+                    <div class="order-item-fields">
+                        {{ form_row(item.book) }}
+                        {{ form_row(item.quantity) }}
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm remove-item">Удалить</button>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="button" id="add-item" class="btn btn-secondary">+ Добавить книгу</button>
+    </fieldset>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Сохранить заказ</button>
+        <a class="btn btn-link" href="{{ path('app_order_index') }}">Отмена</a>
+    </div>
+{{ form_end(form) }}

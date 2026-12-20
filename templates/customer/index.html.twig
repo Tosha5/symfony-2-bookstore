@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Покупатели — Книжный магазин{% endblock %}
+
+{% block body %}
+    <div class="page-head">
+        <div>
+            <h1>Покупатели</h1>
+            <p class="muted">Отчёт 4.1: покупатели и количество их заказов (сортировка по количеству заказов по убыванию).</p>
+        </div>
+        <a class="btn btn-primary" href="{{ path('app_customer_new') }}">+ Добавить покупателя</a>
+    </div>
+
+    <div class="panel">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Имя покупателя</th>
+                <th>Email</th>
+                <th class="num">Количество заказов</th>
+                <th class="actions">Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for customer in customers %}
+                <tr>
+                    <td>{{ customer.name }}</td>
+                    <td>{{ customer.email }}</td>
+                    <td class="num"><span class="badge">{{ customer.orders_count }}</span></td>
+                    <td class="actions">
+                        <a class="btn btn-sm" href="{{ path('app_customer_edit', {id: customer.id}) }}">Изменить</a>
+                        <form method="post" action="{{ path('app_customer_delete', {id: customer.id}) }}" class="inline-form"
+                              onsubmit="return confirm('Удалить покупателя «{{ customer.name|e('js') }}» вместе со всеми его заказами?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-customer-' ~ customer.id) }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="empty">Покупателей пока нет.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

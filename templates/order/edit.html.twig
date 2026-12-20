@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование заказа — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Редактирование заказа №{{ order.id }}</h1>
+    <p class="muted">
+        Покупатель: {{ order.customer ? order.customer.name : '—' }} ·
+        Текущая сумма: {{ order.totalAmount }} ₽
+    </p>
+    <div class="panel form-panel">
+        {% include 'order/_form.html.twig' %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/order-form.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование покупателя — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Редактирование покупателя</h1>
+    <p class="muted">{{ customer.name }} · {{ customer.email }}</p>
+    <div class="panel form-panel">
+        {% include 'customer/_form.html.twig' %}
+    </div>
+{% endblock %}

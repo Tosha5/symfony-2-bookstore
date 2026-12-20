@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Новый заказ — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Новый заказ</h1>
+    <p class="muted">Выберите покупателя, добавьте книги и укажите количество. Итоговая сумма рассчитается автоматически.</p>
+    <div class="panel form-panel">
+        {% include 'order/_form.html.twig' %}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/order-form.js') }}"></script>
+{% endblock %}

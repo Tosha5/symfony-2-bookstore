@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Самая дорогая книга — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Самая дорогая книга</h1>
+    <p class="muted">Отчёт 4.5: книга (или все книги) с максимальной ценой.</p>
+
+    <div class="panel">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Название</th>
+                <th class="num">Цена, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for book in books %}
+                <tr>
+                    <td>{{ book.title }}</td>
+                    <td class="num"><strong>{{ book.price }}</strong></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="2" class="empty">Книг пока нет — нет данных для отчёта.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

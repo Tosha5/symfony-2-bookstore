@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Топ-3 покупателя — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Топ-3 покупателя по сумме покупок</h1>
+    <p class="muted">Отчёт 4.3: сумма = SUM(цена книги × количество) по всем заказам покупателя.</p>
+
+    <div class="panel">
+        <table class="table">
+            <thead>
+            <tr>
+                <th class="num">Место</th>
+                <th>Покупатель</th>
+                <th class="num">Суммарно потрачено, ₽</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for customer in customers %}
+                <tr>
+                    <td class="num"><span class="badge badge-rank">{{ customer.rank }}</span></td>
+                    <td>{{ customer.name }}</td>
+                    <td class="num"><strong>{{ customer.total_spent }}</strong></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="empty">Заказов пока нет — нет данных для отчёта.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

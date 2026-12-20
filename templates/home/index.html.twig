@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Главная — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Учёт книжного магазина</h1>
+    <p class="lead">Покупатели, книги, заказы и пять аналитических отчётов.</p>
+
+    <h2>Отчёты</h2>
+    <div class="cards">
+        <a class="card" href="{{ path('app_customer_index') }}">
+            <span class="card-num">4.1</span>
+            <strong>Покупатели и количество заказов</strong>
+            <span>Список всех покупателей, включая тех, у кого заказов нет.</span>
+        </a>
+        <a class="card" href="{{ path('app_report_top_customers') }}">
+            <span class="card-num">4.3</span>
+            <strong>Топ-3 покупателя</strong>
+            <span>Самые крупные покупатели по суммарной сумме покупок.</span>
+        </a>
+        <a class="card" href="{{ path('app_report_average_order') }}">
+            <span class="card-num">4.4</span>
+            <strong>Средняя сумма заказа</strong>
+            <span>Среднее арифметическое по всем заказам.</span>
+        </a>
+        <a class="card" href="{{ path('app_report_most_expensive_book') }}">
+            <span class="card-num">4.5</span>
+            <strong>Самая дорогая книга</strong>
+            <span>Книга (или несколько книг) с максимальной ценой.</span>
+        </a>
+        <a class="card" href="{{ path('app_order_index') }}">
+            <span class="card-num">4.2</span>
+            <strong>Заказы с итоговой суммой</strong>
+            <span>Покупатель, дата, состав заказа и сумма каждого заказа.</span>
+        </a>
+    </div>
+
+    <h2>Справочники</h2>
+    <div class="cards">
+        <a class="card card-plain" href="{{ path('app_customer_index') }}">
+            <strong>Покупатели</strong>
+            <span>Просмотр, создание, редактирование и удаление.</span>
+        </a>
+        <a class="card card-plain" href="{{ path('app_book_index') }}">
+            <strong>Книги</strong>
+            <span>Каталог книг с ценами.</span>
+        </a>
+        <a class="card card-plain" href="{{ path('app_order_index') }}">
+            <strong>Заказы</strong>
+            <span>Оформление и редактирование заказов.</span>
+        </a>
+    </div>
+
+    <h2>JSON API</h2>
+    <div class="panel">
+        <ul class="api-list">
+            <li><a href="{{ path('app_api_customers_with_order_count') }}">GET /api/customers-with-order-count</a></li>
+            <li><a href="{{ path('app_api_orders_with_total') }}">GET /api/orders-with-total</a></li>
+            <li><a href="{{ path('app_api_top_3_customers') }}">GET /api/top-3-customers</a></li>
+            <li><a href="{{ path('app_api_average_order_amount') }}">GET /api/average-order-amount</a></li>
+            <li><a href="{{ path('app_api_most_expensive_book') }}">GET /api/most-expensive-book</a></li>
+        </ul>
+    </div>
+{% endblock %}

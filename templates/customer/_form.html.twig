@@ -1,0 +1,8 @@
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_widget(form) }}
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a class="btn btn-link" href="{{ path('app_customer_index') }}">Отмена</a>
+    </div>
+{{ form_end(form) }}

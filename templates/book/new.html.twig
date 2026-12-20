@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Новая книга — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Новая книга</h1>
+    <div class="panel form-panel">
+        {% include 'book/_form.html.twig' %}
+    </div>
+{% endblock %}

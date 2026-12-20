@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Средняя сумма заказа — Книжный магазин{% endblock %}
+
+{% block body %}
+    <h1>Средняя сумма заказа</h1>
+    <p class="muted">Отчёт 4.4: AVG(total_amount) по всем заказам, округление до 2 знаков.</p>
+
+    <div class="panel stat-panel">
+        <div class="stat-value">{{ average }} ₽</div>
+        {% if average == '0.00' %}
+            <div class="muted">Заказов нет или их средняя сумма равна нулю.</div>
+        {% endif %}
+    </div>
+{% endblock %}

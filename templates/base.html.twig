@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Книжный магазин{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="{{ path('app_home') }}">📚 Книжный магазин</a>
+        <nav class="nav">
+            <a href="{{ path('app_customer_index') }}">Покупатели</a>
+            <a href="{{ path('app_book_index') }}">Книги</a>
+            <a href="{{ path('app_order_index') }}">Заказы</a>
+            <span class="nav-sep" aria-hidden="true"></span>
+            <a href="{{ path('app_report_top_customers') }}">Топ-3 покупателя</a>
+            <a href="{{ path('app_report_average_order') }}">Средняя сумма заказа</a>
+            <a href="{{ path('app_report_most_expensive_book') }}">Самая дорогая книга</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container main">
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash flash-{{ label }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    {% block body %}{% endblock %}
+</main>
+
+<footer class="container footer">
+    Учебный проект «Книжный магазин» · Symfony 6.4 LTS · PHP 8
+</footer>
+
+{% block javascripts %}{% endblock %}
+</body>
+</html>
