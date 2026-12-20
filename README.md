@@ -50,7 +50,7 @@ php bin/phpunit tests/Service/ReportServiceTest.php
 
 - `tests/Service/ReportServiceTest.php` — минимум по одному тесту на каждый отчёт (4.1–4.5), включая
   автоматический пересчёт `total_amount` при изменении состава заказа.
-- `tests/Controller/BookstoreWebTest.php` — функциональные тесты: страницы отчётов, JSON API,
+- `tests/Controller/BookstoreWebTest.php` — функциональные тесты: страницы отчётов,
   создание/редактирование/удаление через формы, каскадное удаление, валидация, CSRF.
 
 ## Маршруты
@@ -69,16 +69,6 @@ php bin/phpunit tests/Service/ReportServiceTest.php
 | `/reports/top-customers` | Топ-3 покупателя по сумме покупок (4.3) |
 | `/reports/average-order` | Средняя сумма заказа (4.4) |
 | `/reports/most-expensive-book` | Самая дорогая книга (4.5) |
-
-### JSON API
-
-| Метод | Маршрут | Ответ |
-|---|---|---|
-| GET | `/api/customers-with-order-count` | `[{id, name, email, orders_count}]` |
-| GET | `/api/orders-with-total` | `[{id, customer: {id, name, email}, created_at, books: [{book_id, title, price, quantity, subtotal}], total_amount}]` |
-| GET | `/api/top-3-customers` | `[{rank, name, total_spent}]` |
-| GET | `/api/average-order-amount` | `{average: "1234.56"}` |
-| GET | `/api/most-expensive-book` | `[{id, title, price}]` |
 
 ## Модель данных
 
@@ -117,7 +107,7 @@ php bin/phpunit tests/Service/ReportServiceTest.php
 - `src/Service/OrderTotalCalculator.php` — пересчёт суммы заказа.
 - `src/Form/` — `CustomerType`, `BookType`, `OrderType`, `OrderItemType` (коллекция позиций).
 - `src/Controller/` — тонкие контроллеры: `HomeController`, `CustomerController`, `BookController`,
-  `OrderController`, `ReportController`, `ApiController`.
+  `OrderController`, `ReportController`.
 - `src/Util/Money.php` — операции с деньгами в копейках.
 - `src/DataFixtures/AppFixtures.php` — демо-данные: 5 покупателей, 7 книг, 5 заказов.
 - `migrations/` — миграция схемы (`doctrine:migrations:diff`).

@@ -75,52 +75,44 @@ final class BookstoreWebTest extends WebTestCase
         self::assertStringContainsString('250.00', $content);
     }
 
-    public function testApiEndpointsReturnExpectedJson(): void
+    public function testApiRoutesAreNotAvailable(): void
     {
-        $this->createSampleData();
+        $routes = [
+            '/api/customers-with-order-count',
+            '/api/orders-with-total',
+            '/api/top-3-customers',
+            '/api/average-order-amount',
+            '/api/most-expensive-book',
+        ];
 
-        $customers = $this->getJson('/api/customers-with-order-count');
-        self::assertCount(2, $customers);
-        self::assertSame('Анна Смирнова', $customers[0]['name']);
-        self::assertSame(1, $customers[0]['orders_count']);
-        self::assertSame(['id', 'name', 'email', 'orders_count'], array_keys($customers[0]));
-        self::assertSame('Иван Петров', $customers[1]['name']);
-        self::assertSame(0, $customers[1]['orders_count']);
-
-        $orders = $this->getJson('/api/orders-with-total');
-        self::assertCount(1, $orders);
-        self::assertSame('450.00', $orders[0]['total_amount']);
-        self::assertSame('Анна Смирнова', $orders[0]['customer']['name']);
-        self::assertSame(2, $orders[0]['books'][0]['quantity']);
-        self::assertSame('Книга А', $orders[0]['books'][0]['title']);
-        self::assertSame('200.00', $orders[0]['books'][0]['subtotal']);
-        self::assertSame('250.00', $orders[0]['books'][1]['subtotal']);
-        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $orders[0]['created_at']);
-
-        $top = $this->getJson('/api/top-3-customers');
-        self::assertSame([
-            ['rank' => 1, 'name' => 'Анна Смирнова', 'total_spent' => '450.00'],
-        ], $top);
-
-        self::assertSame(['average' => '450.00'], $this->getJson('/api/average-order-amount'));
-
-        $expensive = $this->getJson('/api/most-expensive-book');
-        self::assertCount(1, $expensive);
-        self::assertSame('Книга Б', $expensive[0]['title']);
-        self::assertSame('250.00', $expensive[0]['price']);
+        foreach ($routes as $route) {
+            $this->client->request('GET', $route);
+            self::assertResponseStatusCodeSame(404);
+            self::assertResponseHeaderNotSame('Content-Type', 'application/json');
+        }
     }
 
     public function testEmptyDatabaseReports(): void
     {
-        self::assertSame([], $this->getJson('/api/customers-with-order-count'));
-        self::assertSame([], $this->getJson('/api/orders-with-total'));
-        self::assertSame([], $this->getJson('/api/top-3-customers'));
-        self::assertSame(['average' => '0.00'], $this->getJson('/api/average-order-amount'));
-        self::assertSame([], $this->getJson('/api/most-expensive-book'));
+        $this->client->request('GET', '/customers');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Покупателей пока нет.');
+
+        $this->client->request('GET', '/orders');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Заказов пока нет.');
+
+        $this->client->request('GET', '/reports/top-customers');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Заказов пока нет — нет данных для отчёта.');
 
         $this->client->request('GET', '/reports/average-order');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.stat-value', '0.00');
+
+        $this->client->request('GET', '/reports/most-expensive-book');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Книг пока нет — нет данных для отчёта.');
     }
 
     public function testCreateCustomerAndBookViaFormsWithValidation(): void
@@ -225,16 +217,17 @@ final class BookstoreWebTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Заказ успешно создан.');
         self::assertSelectorTextContains('body', '250.00');
 
-        $orders = $this->getJson('/api/orders-with-total');
-        self::assertCount(1, $orders);
-        self::assertSame('250.00', $orders[0]['total_amount']);
-        self::assertCount(2, $orders[0]['books']);
+        $this->client->request('GET', '/orders');
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Книга А', $content);
+        self::assertStringContainsString('Книга Б', $content);
+        self::assertStringContainsString('250.00', $content);
 
-        $orderId = (int) $orders[0]['id'];
-        $order = $this->em->find(Order::class, $orderId);
-        self::assertNotNull($order);
-        self::assertSame('250.00', $order->getTotalAmount());
-        self::assertCount(2, $order->getItems());
+        $orders = $this->em->getRepository(Order::class)->findAll();
+        self::assertCount(1, $orders);
+        self::assertSame('250.00', $orders[0]->getTotalAmount());
+        self::assertCount(2, $orders[0]->getItems());
     }
 
     public function testEditOrderRecalculatesTotalAndHandlesItems(): void
@@ -273,9 +266,12 @@ final class BookstoreWebTest extends WebTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Заказ обновлён.');
 
-        $orders = $this->getJson('/api/orders-with-total');
-        self::assertSame('400.00', $orders[0]['total_amount']);
-        self::assertCount(2, $orders[0]['books']);
+        $this->client->request('GET', '/orders');
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('400.00', $content);
+        self::assertStringContainsString('Книга А', $content);
+        self::assertStringContainsString('Книга Б', $content);
 
         // 2) Удаляем позицию с книгой А, оставляя только книгу Б (50*2 = 100.00)
         $crawler = $this->client->request('GET', '/orders/' . $orderId . '/edit');
@@ -294,11 +290,12 @@ final class BookstoreWebTest extends WebTestCase
         ]);
         self::assertResponseRedirects('/orders');
 
-        $orders = $this->getJson('/api/orders-with-total');
-        self::assertSame('100.00', $orders[0]['total_amount']);
-        self::assertCount(1, $orders[0]['books']);
-        self::assertSame('Книга Б', $orders[0]['books'][0]['title']);
-        self::assertSame(2, $orders[0]['books'][0]['quantity']);
+        $this->client->request('GET', '/orders');
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('100.00', $content);
+        self::assertStringContainsString('Книга Б', $content);
+        self::assertStringNotContainsString('Книга А', $content);
 
         $connection = $this->em->getConnection();
         self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM order_book'));
@@ -319,16 +316,18 @@ final class BookstoreWebTest extends WebTestCase
         self::assertResponseRedirects('/customers');
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Неверный CSRF-токен');
-        self::assertCount(2, $this->getJson('/api/customers-with-order-count'));
+        self::assertCount(2, $this->client->getCrawler()->filter('table tbody tr'));
 
         // Верный CSRF-токен удаляет покупателя и его заказ
         $this->client->request('POST', $action, ['_token' => $token]);
         self::assertResponseRedirects('/customers');
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Покупатель и все его заказы удалены.');
+        self::assertCount(1, $this->client->getCrawler()->filter('table tbody tr'));
 
-        self::assertCount(1, $this->getJson('/api/customers-with-order-count'));
-        self::assertSame([], $this->getJson('/api/orders-with-total'));
+        $this->client->request('GET', '/orders');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Заказов пока нет.');
 
         $connection = $this->em->getConnection();
         self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM `order`'));
@@ -357,10 +356,12 @@ final class BookstoreWebTest extends WebTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('body', 'Книга удалена.');
 
-        $orders = $this->getJson('/api/orders-with-total');
-        self::assertSame('200.00', $orders[0]['total_amount']);
-        self::assertCount(1, $orders[0]['books']);
-        self::assertSame('Книга Б', $orders[0]['books'][0]['title']);
+        $this->client->request('GET', '/orders');
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('200.00', $content);
+        self::assertStringContainsString('Книга Б', $content);
+        self::assertStringNotContainsString('Книга А', $content);
 
         $this->client->request('GET', '/books');
         self::assertStringNotContainsString('Книга А', (string) $this->client->getResponse()->getContent());
@@ -435,17 +436,5 @@ final class BookstoreWebTest extends WebTestCase
         }
 
         return null;
-    }
-
-    /**
-     * @return array<mixed>
-     */
-    private function getJson(string $url): array
-    {
-        $this->client->request('GET', $url);
-        self::assertResponseIsSuccessful();
-        self::assertResponseHeaderSame('Content-Type', 'application/json');
-
-        return json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
     }
 }
